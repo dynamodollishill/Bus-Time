@@ -45,12 +45,8 @@ export default function Home() {
     return acc;
   }, {} as Record<string, BusArrival[]>);
 
-  // Sort stops by earliest arrival
-  const sortedStopIds = Object.keys(arrivalsByStop).sort((aId, bId) => {
-    const aFirst = arrivalsByStop[aId][0];
-    const bFirst = arrivalsByStop[bId][0];
-    return new Date(aFirst.expectedArrival).getTime() - new Date(bFirst.expectedArrival).getTime();
-  });
+  // Filter STOPS to only those that have arrivals, preserving order from config
+  const stopsWithArrivals = STOPS.filter(stop => arrivalsByStop[stop.id]?.length > 0);
 
   return (
     <div className="min-h-screen bg-background pb-12">
@@ -96,14 +92,15 @@ export default function Home() {
           </div>
         ) : (
           <div className="space-y-4">
-            {sortedStopIds.map((stopId) => {
-              const stop = getStopById(stopId);
-              const stopArrivals = arrivalsByStop[stopId];
-              if (!stop) return null;
+            {stopsWithArrivals.map((stop) => {
+              const stopArrivals = arrivalsByStop[stop.id];
+              // Note: Duplicate stop IDs in config (e.g. same physical stop with different walk times)
+              // need unique keys. We'll combine ID + WalkTime for the key to be safe, or index.
+              // Since STOPS array might contain duplicate IDs, we should iterate STOPS directly.
               
               return (
                 <StopCard 
-                  key={stopId} 
+                  key={`${stop.id}-${stop.walkTimeMinutes}`} 
                   stop={stop} 
                   arrivals={stopArrivals} 
                 />
