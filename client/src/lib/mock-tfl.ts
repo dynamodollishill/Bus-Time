@@ -76,14 +76,28 @@ export async function fetchBusArrivals(): Promise<BusArrival[]> {
       const data = await response.json();
       
       // Map TFL response format to our internal interface
-      return data.map((item: any) => ({
-        id: item.id, // Unique arrival ID
-        lineName: item.lineName, // e.g., "9"
-        destinationName: item.destinationName, // e.g., "Hammersmith"
-        expectedArrival: item.expectedArrival, // ISO Date string
-        stopId: stopId, // Link back to our stop config
-        timeToStation: item.timeToStation // Seconds to arrival
-      }));
+      // Filter out duplicate predictions if TFL API returns them
+      const seenArrivals = new Set();
+      const uniqueArrivals = [];
+      
+      for (const item of data) {
+        // TFL sometimes sends duplicates with same ID. 
+        // Or sometimes same vehicleId/lineId/destination/time tuple but different ID?
+        // Let's stick to unique 'id' provided by TFL first.
+        if (!seenArrivals.has(item.id)) {
+          seenArrivals.add(item.id);
+          uniqueArrivals.push({
+            id: item.id, // Unique arrival ID
+            lineName: item.lineName, // e.g., "9"
+            destinationName: item.destinationName, // e.g., "Hammersmith"
+            expectedArrival: item.expectedArrival, // ISO Date string
+            stopId: stopId, // Link back to our stop config
+            timeToStation: item.timeToStation // Seconds to arrival
+          });
+        }
+      }
+      
+      return uniqueArrivals;
 
     } catch (error) {
       console.warn(`Failed to fetch real data for stop ${stopId}:`, error);
