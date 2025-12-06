@@ -9,9 +9,9 @@ interface BusRowProps {
 }
 
 export function BusRow({ arrival, walkTimeMinutes }: BusRowProps) {
-  const now = new Date();
-  const arrivalTime = parseISO(arrival.expectedArrival);
-  const minutesUntil = Math.max(0, differenceInMinutes(arrivalTime, now));
+  // Use TFL's timeToStation (seconds) directly for more accurate countdowns
+  // timeToStation is seconds until arrival
+  const minutesUntil = Math.floor(arrival.timeToStation / 60);
   const status = getStatusColor(minutesUntil, walkTimeMinutes);
 
   const statusStyles = {
