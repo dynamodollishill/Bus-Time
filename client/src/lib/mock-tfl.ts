@@ -51,16 +51,42 @@ function generateRandomArrivals(stop: Stop): BusArrival[] {
 }
 
 // Simulates fetching from TFL API
+// To use real data:
+// 1. Get your specific StopPoint IDs (e.g., "490008660N")
+// 2. Optionally get an App Key from https://api-portal.tfl.gov.uk/ if you hit rate limits
 export async function fetchBusArrivals(): Promise<BusArrival[]> {
-  // In a real app, we would fetch from: https://api.tfl.gov.uk/StopPoint/{id}/Arrivals
-  // For now, we generate mock data
-  
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const allArrivals = STOPS.flatMap(stop => generateRandomArrivals(stop));
-      resolve(allArrivals);
-    }, 800); // Simulate network latency
+  // We fetch data for all configured stops in parallel
+  const promises = STOPS.map(async (stop) => {
+    try {
+      // TFL Unified API Endpoint for Bus Arrivals
+      // Docs: https://api-portal.tfl.gov.uk/api-details#api=Line&operation=Line_Arrivals
+      const response = await fetch(`https://api.tfl.gov.uk/StopPoint/${stop.id}/Arrivals`);
+      
+      if (!response.ok) {
+        throw new Error(`TFL API responded with ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      // Map TFL response format to our internal interface
+      return data.map((item: any) => ({
+        id: item.id, // Unique arrival ID
+        lineName: item.lineName, // e.g., "9"
+        destinationName: item.destinationName, // e.g., "Hammersmith"
+        expectedArrival: item.expectedArrival, // ISO Date string
+        stopId: stop.id, // Link back to our stop config
+        timeToStation: item.timeToStation // Seconds to arrival
+      }));
+
+    } catch (error) {
+      console.warn(`Failed to fetch real data for stop ${stop.id}:`, error);
+      // Fallback to mock data if the API fails (e.g. invalid ID or rate limit)
+      return generateRandomArrivals(stop);
+    }
   });
+
+  const results = await Promise.all(promises);
+  return results.flat();
 }
 
 export function getStatusColor(minutesUntilBus: number, walkTime: number): 'safe' | 'warning' | 'impossible' {
