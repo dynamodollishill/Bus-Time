@@ -60,12 +60,15 @@ function generateRandomArrivals(stop: Stop): BusArrival[] {
 // 1. Get your specific StopPoint IDs (e.g., "490008660N")
 // 2. Optionally get an App Key from https://api-portal.tfl.gov.uk/ if you hit rate limits
 export async function fetchBusArrivals(): Promise<BusArrival[]> {
-  // We fetch data for all configured stops in parallel
-  const promises = STOPS.map(async (stop) => {
+  // Get unique IDs to prevent duplicate fetching
+  const uniqueStopIds = Array.from(new Set(STOPS.map(s => s.id)));
+
+  // We fetch data for all unique stops in parallel
+  const promises = uniqueStopIds.map(async (stopId) => {
     try {
       // TFL Unified API Endpoint for Bus Arrivals
       // Docs: https://api-portal.tfl.gov.uk/api-details#api=Line&operation=Line_Arrivals
-      const response = await fetch(`https://api.tfl.gov.uk/StopPoint/${stop.id}/Arrivals`);
+      const response = await fetch(`https://api.tfl.gov.uk/StopPoint/${stopId}/Arrivals`);
       
       if (!response.ok) {
         throw new Error(`TFL API responded with ${response.status}`);
@@ -79,14 +82,18 @@ export async function fetchBusArrivals(): Promise<BusArrival[]> {
         lineName: item.lineName, // e.g., "9"
         destinationName: item.destinationName, // e.g., "Hammersmith"
         expectedArrival: item.expectedArrival, // ISO Date string
-        stopId: stop.id, // Link back to our stop config
+        stopId: stopId, // Link back to our stop config
         timeToStation: item.timeToStation // Seconds to arrival
       }));
 
     } catch (error) {
-      console.warn(`Failed to fetch real data for stop ${stop.id}:`, error);
-      // Fallback to mock data if the API fails (e.g. invalid ID or rate limit)
-      return generateRandomArrivals(stop);
+      console.warn(`Failed to fetch real data for stop ${stopId}:`, error);
+      // Fallback to mock data - find a matching stop config for context
+      const stopConfig = STOPS.find(s => s.id === stopId);
+      if (stopConfig) {
+        return generateRandomArrivals(stopConfig);
+      }
+      return [];
     }
   });
 
