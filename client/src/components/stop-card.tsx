@@ -43,7 +43,11 @@ export function BusRow({ arrival, walkTimeMinutes }: BusRowProps) {
       <div className="flex items-center gap-3 shrink-0 pl-2">
         <div className="text-right">
           <div className="text-sm font-bold tabular-nums leading-none">
-            {minutesUntil}<span className="text-[10px] font-medium text-muted-foreground ml-0.5">min</span>
+            {minutesUntil < 1 ? (
+              "Due"
+            ) : (
+              <>{minutesUntil}<span className="text-[10px] font-medium text-muted-foreground ml-0.5">min</span></>
+            )}
           </div>
         </div>
         
