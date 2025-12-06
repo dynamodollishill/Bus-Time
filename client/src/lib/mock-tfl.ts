@@ -23,7 +23,6 @@ export const STOPS: Stop[] = [
   
   // Southbound
   { id: "490004167S", name: "Swyncombe Avenue", indicator: "Stop S", walkTimeMinutes: 5 },
-  { id: "490008591S", name: "Julien Road", indicator: "Stop S", walkTimeMinutes: 5 },
   { id: "490008591S", name: "Julien Road", indicator: "Stop S", walkTimeMinutes: 8 },
 ];
 
