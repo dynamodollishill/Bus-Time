@@ -17,11 +17,11 @@ export interface BusArrival {
 }
 
 export const STOPS: Stop[] = [
-  { id: "490004167N", name: "Stop N", indicator: "Stop N", walkTimeMinutes: 5 },
-  { id: "490008591S", name: "Stop S", indicator: "Stop S", walkTimeMinutes: 5 },
-  { id: "490008591N", name: "Stop N (Far)", indicator: "Stop N", walkTimeMinutes: 8 },
+  { id: "490004167N", name: "Swyncombe Avenue", indicator: "Stop N", walkTimeMinutes: 5 },
+  { id: "490008591S", name: "Julien Road", indicator: "Stop S", walkTimeMinutes: 5 },
+  { id: "490008591N", name: "Julien Road", indicator: "Stop N", walkTimeMinutes: 8 },
   // Duplicate ID 490008591S requested again with 8 mins walk time - using unique config for it
-  { id: "490008591S", name: "Stop S (Far)", indicator: "Stop S", walkTimeMinutes: 8 },
+  { id: "490008591S", name: "Julien Road", indicator: "Stop S", walkTimeMinutes: 8 },
 ];
 
 const LINES = ["9", "23", "27", "49", "328", "C1"];
